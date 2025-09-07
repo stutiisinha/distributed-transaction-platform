@@ -1,0 +1,56 @@
+version: "3.9"
+services:
+  zookeeper:
+    image: bitnami/zookeeper:3.8
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+    ports: ["2181:2181"]
+
+  kafka:
+    image: bitnami/kafka:3.7
+    environment:
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+    depends_on: [zookeeper]
+    ports: ["9092:9092"]
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    environment:
+      - discovery.type=single-node
+      - pack.security.enabled=false
+    ports: ["9200:9200"]
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.12.0
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on: [elasticsearch]
+    ports: ["5601:5601"]
+
+  hbase:
+    image: harisekhon/hbase:latest
+    platform: linux/amd64
+    ports:
+      - "8080:8080"
+      - "8085:8085"
+      - "9090:9090"
+      - "9095:9095"
+      - "16000:16000"
+      - "16010:16010"
+      - "16030:16030"
+      - "16201:16201"
+      - "16301:16301"
+    volumes:
+      - ./hbase-data:/hbase-data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      - zookeeper
+    environment:
+      - HBASE_HEAPSIZE=1024
+      - HBASE_MANAGES_ZK=false        # disable internal ZooKeeper
+      - HBASE_ZOOKEEPER_QUORUM=zookeeper
+

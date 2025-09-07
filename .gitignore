@@ -1,0 +1,8 @@
+target/
+*.iml
+.idea/
+*.log
+.DS_Store
+venv/
+.venv/
+__pycache__/

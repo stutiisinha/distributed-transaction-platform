@@ -1,0 +1,21 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      properties:
+        isolation.level: read_committed
+
+  data:
+    elasticsearch:
+      client:
+        rest:
+          uris: http://localhost:9200
+
+hbase:
+  zookeeper:
+    quorum: localhost
+    port: 2181
+
+app:
+  kafka:
+    topic: transactions
